@@ -1,0 +1,13 @@
+import React from 'react';
+import { useState } from 'react';
+import { CampoFormulario, TituloPagina, MensajeEstado } from '../components/Controles.jsx';
+import { validarCurso, guardarRegistro } from '../services/academico.js';
+export default function PaginaCursos({ cursos, estudiantes, onActualizar }) {
+  const [datos,setDatos]=useState({nombre:'',grado:''}), [id,setId]=useState(null), [errores,setErrores]=useState({}), [mensaje,setMensaje]=useState(null);
+  function limpiar(){setDatos({nombre:'',grado:''});setId(null);setErrores({});}
+  function guardar(e){e.preventDefault();const fallos=validarCurso(datos,cursos,id);setErrores(fallos);if(Object.keys(fallos).length)return;
+    // Evita que renombrar el catálogo deje asignaciones sin sincronizar.
+    const anterior=cursos.find(c=>c.id===id);if(anterior && anterior.nombre!==datos.nombre.trim() && estudiantes.some(e=>e.curso===anterior.nombre)){setMensaje({tipo:'error',texto:'Actualiza primero los estudiantes asignados antes de renombrar este curso.'});return;}
+    if(onActualizar(guardarRegistro(cursos,datos,id))){limpiar();setMensaje({tipo:'exito',texto:'Curso guardado correctamente.'});}}
+  return <><TituloPagina numero="02" titulo="Cursos" descripcion="Organiza el catálogo de grupos académicos."/><MensajeEstado mensaje={mensaje}/><div className="gestion-grid"><section className="panel"><p className="eyebrow">ORGANIZACIÓN ESCOLAR</p><h2>{id?'Editar curso':'Registrar curso'}</h2><form onSubmit={guardar} noValidate><CampoFormulario id="curso-nombre" etiqueta="Nombre del curso" value={datos.nombre} onChange={e=>setDatos({...datos,nombre:e.target.value})} required maxLength={40} error={errores.nombre} placeholder="Ej. 6A"/><CampoFormulario id="grado" etiqueta="Grado" value={datos.grado} onChange={e=>setDatos({...datos,grado:e.target.value})} required maxLength={30} error={errores.grado} placeholder="Ej. Sexto"/><button>Guardar curso</button>{id && <button type="button" className="texto" onClick={limpiar}>Cancelar edición</button>}</form></section><section className="panel"><h2>Cursos registrados</h2>{!cursos.length?<div className="vacio"><h3>Organiza tus grupos</h3><p>Añade el primer curso al catálogo.</p></div>:<div className="cursos-grid">{cursos.map(c=><article className="tarjeta-curso" key={c.id}><span className="etiqueta">{c.grado}</span><h3>{c.nombre}</h3><p>{estudiantes.filter(e=>e.curso===c.nombre).length} estudiantes asignados</p><button className="texto" onClick={()=>{setId(c.id);setDatos({nombre:c.nombre,grado:c.grado});setMensaje(null);setErrores({});}}>Editar curso {c.nombre}</button></article>)}</div>}</section></div><p className="nota">El módulo de estudiantes permite escribir el curso directamente para conservar el flujo del prototipo anterior.</p></>;
+}

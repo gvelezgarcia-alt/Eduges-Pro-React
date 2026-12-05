@@ -1,0 +1,12 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { validarEstudiante, validarCurso, guardarRegistro, idValido, cargarDatos, persistirDatos } from '../src/services/academico.js';
+const valido = {documento:'DEMO-01',nombre:"María José O'Connor",curso:'6A'};
+test('valida vacíos y espacios en todos los campos',()=>{assert.equal(Object.keys(validarEstudiante({documento:' ',nombre:'',curso:''})).length,3);});
+test('admite tildes y apóstrofos, límites y rechaza exceso',()=>{assert.deepEqual(validarEstudiante(valido),{});for(const [campo,n] of [['documento',30],['nombre',100],['curso',40]]){assert.equal(validarEstudiante({...valido,[campo]:'x'.repeat(n)})[campo],undefined);assert.ok(validarEstudiante({...valido,[campo]:'x'.repeat(n+1)})[campo]);}});
+test('documento único normalizado y edición del mismo ID',()=>{const lista=[{...valido,id:1}];assert.ok(validarEstudiante({...valido,documento:' demo-01 '},lista).documento);assert.deepEqual(validarEstudiante(valido,lista,1),{});});
+test('creación y edición conservan el registro seleccionado',()=>{const original=[{...valido,id:3}];const nuevos=guardarRegistro(original,{...valido,documento:'OTRO'});assert.equal(nuevos[1].id,4);const editados=guardarRegistro(nuevos,{...valido,curso:'6B'},3);assert.equal(editados[0].curso,'6B');assert.equal(editados[1].documento,'OTRO');assert.equal(original[0].curso,'6A');});
+test('identificador entero positivo y seguro',()=>{for(const id of ['0','-1','1.2','','abc','9007199254740992'])assert.equal(idValido(id),false);assert.equal(idValido('12'),true);});
+test('cursos requieren nombre, grado y unicidad',()=>{assert.equal(Object.keys(validarCurso({nombre:' ',grado:''})).length,2);assert.ok(validarCurso({nombre:'6A',grado:'Sexto'},[{id:1,nombre:'6A',grado:'Sexto'}]).nombre);});
+test('persistencia y recuperación verifican contenido y detectan daño',()=>{let valor=null;const store={getItem:()=>valor,setItem:(k,v)=>{valor=v;}};const datos={estudiantes:[{...valido,id:1}],cursos:[]};persistirDatos(datos,store);assert.deepEqual(cargarDatos(store),datos);valor='roto';assert.throws(()=>cargarDatos(store));valor='{"estudiantes":[{}],"cursos":[]}';assert.throws(()=>cargarDatos(store));});
+test('fallo de almacenamiento se propaga para no anunciar falso guardado',()=>assert.throws(()=>persistirDatos({estudiantes:[],cursos:[]},{setItem:()=>{throw Error('quota');}})));
