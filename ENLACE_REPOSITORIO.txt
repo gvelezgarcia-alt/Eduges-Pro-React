@@ -1,0 +1,3 @@
+PENDIENTE DE PUBLICAR EN GITHUB.
+El repositorio Git local está incluido. Antes de entregar, reemplazar este texto por la URL real del repositorio que contenga este proyecto React.
+Consultar las instrucciones de publicación en README.md.

@@ -1,0 +1,18 @@
+PASS Vacíos bloqueados
+PASS Registro con tildes y apóstrofo
+PASS Duplicado rechazado
+PASS ID cero rechazado
+PASS No encontrado amigable
+PASS Actualización a 6B
+PASS Cancelar conserva el registro
+PASS Recarga conserva el registro
+PASS Catálogo relaciona estudiantes
+PASS Contador funciona
+PASS Contador se reinicia
+PASS Texto HTML escapado
+PASS Atrás del navegador funciona
+PASS Sin desbordamiento exterior en móvil
+PASS Navegación móvil funciona
+PASS Ruta desconocida controlada
+PASS Eliminación confirmada
+PASS Sin errores JavaScript en el recorrido
